@@ -356,8 +356,11 @@ public:
         return key;
     }
 
-    // To save the key, or for the C API. Valid as long as the key; zeros after a move from it.
-    span<const std::uint8_t> bytes() const noexcept { return {bytes_.get()->data(), N}; }
+    // To save the key, or for the C API. Zeros after a move from it. Pass it straight on: `auto` makes a copy, which is
+    // yours to sodium_memzero. An array and not a span, so that `auto k = SecretKey::generate().bytes()` is that copy,
+    // and not a view of a key already wiped. A reference or span made from it is valid only as long as the key. Its ==
+    // is not in constant time: use equal().
+    const std::array<std::uint8_t, N>& bytes() const noexcept { return *bytes_.get(); }
     bool empty() const noexcept { return bytes_.empty(); } // true after a move from it
 
 private:
@@ -613,7 +616,7 @@ struct SignKeyPair {
     {
         if (key.empty())
             return detail::movedFrom();
-        const auto pk = detail::front<SignPublicKey>(key.bytes().subspan(crypto_sign_SEEDBYTES));
+        const auto pk = detail::front<SignPublicKey>(Input(key.bytes()).subspan(crypto_sign_SEEDBYTES));
         return SignKeyPair{pk, std::move(key)};
     }
 };

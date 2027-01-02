@@ -253,7 +253,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 ## 🚧 Limits
 
-- Only keys are cleared. A decrypted message (`Bytes`), a password and the result of `key.bytes()` copied somewhere else are normal memory: when you need to, clear it with `sodium_memzero`.
+- Only keys are cleared. A decrypted message (`Bytes`), a password and a copy of a key (`auto k = key.bytes()`) are normal memory: when you need to, clear it with `sodium_memzero`.
 - Not supported: key exchange (`crypto_kx`), subkeys (`crypto_kdf`), signatures part by part, keys from a seed, a tag separate from the message, AES-GCM and AEGIS, your own random generators, `crypto_core` and `crypto_stream`. You can use the raw C API after `#include <sodium.hpp>`; before the first such call you must call `sodium_init()` yourself.
 - `fromHex` and `fromBase64` do not skip spaces or line ends.
 - A `HashKey` has 32 bytes; C takes up to 64.

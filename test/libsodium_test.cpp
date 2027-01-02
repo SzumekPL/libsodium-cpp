@@ -348,6 +348,10 @@ void checkSecret(Key key)
             assert(fails(Key::fromBytes(Bytes(n, 1)), std::errc::invalid_argument));
     assert(fails(Key::fromBytes(Bytes(Key::size())), std::errc::invalid_argument)); // 2: zeros
 
+    const auto copied = Key::fromBytes(saved)->bytes(); // this key is gone and wiped after the line
+    static_assert(std::is_same_v<decltype(copied), const std::array<std::uint8_t, Key::size()>>); // no view of the dead key
+    assert(bytes(copied) == saved);
+
     const In old = key.bytes(); // looks at the object, so it sees the wiping
     Key moved = std::move(key);
     assert(key.empty() && bytes(old) == Bytes(Key::size())); // 4
